@@ -1,0 +1,43 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# MODIFY URL IN NGINX CONF
+#=================================================
+ynh_script_progression "Reconfiguring web server..."
+
+ynh_config_change_url_nginx
+
+#=================================================
+# MODIFY URL IN DOCKGE GB
+#=================================================
+ynh_script_progression "Reconfiguring $app..."
+
+sqlite3 "$install_dir/dockge/data/dockge.db" <<EOF
+UPDATE setting SET value = '"$new_domain"' WHERE key = 'primaryHostname';
+EOF
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app service..."
+
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/$app.log" --wait_until="Listening on"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Change of URL complete."

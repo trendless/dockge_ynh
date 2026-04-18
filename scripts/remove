@@ -1,0 +1,37 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# REMOVE SYSTEM CONFIGURATION
+#=================================================
+ynh_script_progression "Removing system configurations..."
+
+ynh_config_remove_logrotate
+
+if ynh_hide_warnings yunohost service status "$app" >/dev/null; then
+    yunohost service remove "$app"
+fi
+ynh_config_remove_systemd
+
+ynh_config_remove_nginx
+
+#=================================================
+# REMOVE CONTAINERS
+#=================================================
+ynh_script_progression "Removing containers..."
+
+find /var/www/dockge/stacks -type f \( -name "compose.yaml" \) -execdir /usr/bin/docker compose down --remove-orphans \;
+
+#/usr/bin/docker compose -f $install_dir/dockge/compose.yaml down --rmi all
+/usr/bin/docker system prune -af
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Removal complete."

@@ -1,0 +1,28 @@
+[Unit]
+Description=Dockge: docker manager
+After=docker.service
+Requires=docker.service
+StartLimitBurst=3
+StartLimitIntervalSec=30
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+WorkingDirectory=__INSTALL_DIR__/
+
+ExecStartPre=-/usr/bin/docker compose -f __INSTALL_DIR__/dockge/compose.yaml down
+ExecStart=/usr/bin/docker compose -f __INSTALL_DIR__/dockge/compose.yaml up
+ExecStop=/usr/bin/docker compose -f __INSTALL_DIR__/dockge/compose.yaml down --remove-orphans
+
+StandardOutput=append:/var/log/__APP__/__APP__.log
+StandardError=inherit
+
+RestartSec=5
+TimeoutStartSec=0
+Restart=on-failure
+
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,52 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOPPING CONTAINERS
+#=================================================
+ynh_print_info "Stopping containers..."
+
+find /var/www/dockge/stacks -type f \( -name "compose.yaml" \) -execdir /usr/bin/docker compose down --remove-orphans \;
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# 
+#=================================================
+ynh_print_info "Declaring files to be backed up..."
+
+#=================================================
+# BACKUP THE APP MAIN DIR
+#=================================================
+ynh_backup "$install_dir"
+
+#=================================================
+# BACKUP SYSTEM CONFIGURATION
+#=================================================
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+
+ynh_backup "/etc/systemd/system/$app.service"
+
+ynh_backup "/etc/logrotate.d/$app"
+
+ynh_backup "/var/log/$app/"
+
+#=================================================
+# STARTING CONTAINERS
+#=================================================
+ynh_print_info "Starting containers..."
+
+ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/$app.log" --wait_until="Listening on"
+
+find /var/www/dockge/stacks -type f \( -name "compose.yaml" \) -execdir /usr/bin/docker compose up -d \;
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_print_info "Backup script complete. (YunoHost will then actually copy those files to the archive)."

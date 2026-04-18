@@ -1,0 +1,71 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "dockge"
+name = "Dockge"
+description.en = "fancy, easy-to-use and reactive self-hosted docker compose.yaml stack-oriented manager"
+description.fr = ""
+
+version = "2026.04.11~ynh1"
+
+maintainers = [""]
+
+[upstream]
+license = "MIT"
+website = "https://dockge.kuma.pet"
+code = "https://github.com/louislam/dockge"
+
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = "all"
+multi_instance = false
+
+ldap = false
+
+sso = false
+
+disk = "50M"
+ram.build = "50M"
+ram.runtime = "50M"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    [install.init_main_permission]
+    type = "group"
+    default = "admins"
+
+    [install.admin]
+    type = "user"
+
+    #[install.password]
+    #type = "password"
+
+[resources]
+    [resources.sources]
+
+    [resources.sources.main]
+    prefetch = false
+    url = "https://github.com/louislam/dockge/archive/b02f5e092e04541e5b26f0d208a2f59124d83d3d.tar.gz"
+    sha256 = "dee7ef26765d97de56d106effbfa3ae06a8879f4466675b190448d65d2ebb6b6"
+    autoupdate.strategy = "latest_github_commit"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.permissions]
+    main.url = "/"
+
+    [resources.ports]
+
+    [resources.apt]
+    packages = "sqlite3, ca-certificates, curl, gnupg"
+
+    extras.docker.repo = "https://download.docker.com/linux/debian bookworm stable"
+    extras.docker.key = "https://download.docker.com/linux/debian/gpg"
+    extras.docker.packages = ["docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin"]
