@@ -12,6 +12,8 @@ source /usr/share/yunohost/helpers
 timezone=$(cat /etc/timezone)
 ynh_app_setting_set_default --key="timezone" --value="$timezone"
 
+hashed_password=$(mkpasswd -m bcrypt -R 10 "$password")
+
 #=================================================
 # DOWNLOAD, CHECK AND UNPACK SOURCE
 #=================================================
@@ -31,7 +33,7 @@ ynh_config_add_systemd
 
 yunohost service add "$app" --description="docker manager" --log="/var/log/$app/$app.log"
 
-ynh_config_add_logrotate
+app=root ynh_config_add_logrotate
 
 #=================================================
 # APP INITIAL CONFIGURATION
@@ -40,20 +42,17 @@ ynh_script_progression "Configuring $app..."
 
 ynh_config_add --template="compose.yaml" --destination="$install_dir/dockge/compose.yaml"
 
-usermod -aG docker $app
-
 ynh_systemctl --service="$app" --action="start" --log_path="/var/log/$app/$app.log" --wait_until="Listening on"
 
 ynh_systemctl --service="$app" --action="stop"
 
 sqlite3 "$install_dir/dockge/data/dockge.db" <<EOF
-INSERT INTO user (username) VALUES ('$admin');
+INSERT INTO user (username, password) VALUES ('$admin', '$hashed_password');
 EOF
 
 sqlite3 "$install_dir/dockge/data/dockge.db" <<EOF
 INSERT INTO setting (key, value, type) VALUES ('checkUpdate', 'false', 'general');
 INSERT INTO setting (key, value, type) VALUES ('primaryHostname', '"$domain"', 'general');
-INSERT INTO setting (key, value, type) VALUES ('disableAuth', 'true', 'general');
 EOF
 
 #=================================================
