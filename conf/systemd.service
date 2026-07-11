@@ -6,9 +6,7 @@ StartLimitBurst=3
 StartLimitIntervalSec=30
 
 [Service]
-Type=simple
-User=__APP__
-Group=__APP__
+Type=simple_
 WorkingDirectory=__INSTALL_DIR__/
 
 ExecStartPre=-/usr/bin/docker compose -f __INSTALL_DIR__/dockge/compose.yaml down
