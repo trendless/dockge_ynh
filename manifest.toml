@@ -62,6 +62,7 @@ ram.runtime = "50M"
     main.url = "/"
 
     [resources.ports]
+    main.default = 5001
 
     [resources.apt]
     packages = "sqlite3, ca-certificates, curl, gnupg"
